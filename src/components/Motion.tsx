@@ -1,7 +1,15 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { MotionConfig, motion, type Variants } from "motion/react";
+import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from "react";
+import {
+  MotionConfig,
+  animate,
+  motion,
+  useInView,
+  useReducedMotion,
+  useSpring,
+  type Variants,
+} from "motion/react";
 
 /*
  * Small animation building blocks (Motion, formerly Framer Motion) that server
@@ -116,15 +124,164 @@ export function FloatIn({
 }
 
 /** Floats gently up and down forever. */
-export function Float({ className, children }: Common) {
+export function Float({
+  className,
+  children,
+  delay = 0,
+  duration = 6,
+  distance = 12,
+}: Common & { delay?: number; duration?: number; distance?: number }) {
   return (
     <motion.div
       className={className}
-      animate={{ y: [0, -12, 0] }}
-      transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+      animate={{ y: [0, -distance, 0] }}
+      transition={{ duration, delay, repeat: Infinity, ease: "easeInOut" }}
     >
       {children}
     </motion.div>
+  );
+}
+
+/**
+ * Endless horizontal scroll. Children are rendered twice and the track slides
+ * by half its width, so the loop is seamless.
+ */
+export function Marquee({ className, children, duration = 30 }: Common & { duration?: number }) {
+  return (
+    <div className={`overflow-hidden ${className ?? ""}`}>
+      <motion.div
+        className="flex w-max"
+        animate={{ x: ["0%", "-50%"] }}
+        transition={{ duration, repeat: Infinity, ease: "linear" }}
+      >
+        <div className="flex shrink-0">{children}</div>
+        <div className="flex shrink-0" aria-hidden="true">
+          {children}
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+/**
+ * Tilts slightly towards the cursor in 3D and exposes the cursor position as
+ * the CSS variables --x / --y (percent), for spotlight effects in children.
+ */
+export function TiltCard({ className, children, max = 5 }: Common & { max?: number }) {
+  const reduce = useReducedMotion();
+  const spring = { stiffness: 200, damping: 20 };
+  const rotateX = useSpring(0, spring);
+  const rotateY = useSpring(0, spring);
+
+  const onMove = (e: MouseEvent<HTMLDivElement>) => {
+    const r = e.currentTarget.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;
+    const py = (e.clientY - r.top) / r.height;
+    e.currentTarget.style.setProperty("--x", `${px * 100}%`);
+    e.currentTarget.style.setProperty("--y", `${py * 100}%`);
+    if (!reduce) {
+      rotateY.set((px - 0.5) * max * 2);
+      rotateX.set(-(py - 0.5) * max * 2);
+    }
+  };
+  const onLeave = () => {
+    rotateX.set(0);
+    rotateY.set(0);
+  };
+
+  return (
+    <motion.div
+      className={className}
+      style={{ rotateX, rotateY, transformPerspective: 1200 }}
+      onMouseMove={onMove}
+      onMouseLeave={onLeave}
+    >
+      {children}
+    </motion.div>
+  );
+}
+
+/** Circular progress ring (0–100) that fills in when scrolled into view. */
+export function ProgressRing({
+  value,
+  size = 64,
+  stroke = 6,
+  children,
+}: {
+  value: number;
+  size?: number;
+  stroke?: number;
+  children?: ReactNode;
+}) {
+  const gradientId = useId();
+  const r = (size - stroke) / 2;
+  return (
+    <div className="relative shrink-0" style={{ width: size, height: size }}>
+      <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden="true">
+        <defs>
+          <linearGradient id={gradientId} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stopColor="#2563eb" />
+            <stop offset="100%" stopColor="#06b6d4" />
+          </linearGradient>
+        </defs>
+        <circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          strokeWidth={stroke}
+          className="stroke-slate-200 dark:stroke-slate-700"
+        />
+        <motion.circle
+          cx={size / 2}
+          cy={size / 2}
+          r={r}
+          fill="none"
+          stroke={`url(#${gradientId})`}
+          strokeWidth={stroke}
+          strokeLinecap="round"
+          initial={{ pathLength: 0 }}
+          whileInView={{ pathLength: Math.min(Math.max(value, 0), 100) / 100 }}
+          viewport={{ once: true }}
+          transition={{ duration: 1.2, delay: 0.2, ease: EASE }}
+        />
+      </svg>
+      <div className="absolute inset-0 flex items-center justify-center">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * Counts the number inside `value` up from 0 when scrolled into view, keeping any
+ * prefix/suffix ("~30%" -> "~0%" ... "~30%"). Text without a number is shown as is.
+ * The server renders the final value, so it reads correctly without JavaScript.
+ */
+export function CountUp({ value, className }: { value: string; className?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: "0px 0px -10% 0px" });
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    const el = ref.current;
+    const match = value.match(/^(\D*)(\d+(?:\.\d+)?)(.*)$/);
+    if (!el || !match || reduce) return;
+    const [, prefix, num, suffix] = match;
+    const decimals = (num.split(".")[1] ?? "").length;
+    const render = (n: number) => {
+      el.textContent = `${prefix}${n.toFixed(decimals)}${suffix}`;
+    };
+    if (!inView) {
+      render(0);
+      return;
+    }
+    const controls = animate(0, parseFloat(num), { duration: 1.4, ease: EASE, onUpdate: render });
+    return () => controls.stop();
+  }, [inView, reduce, value]);
+
+  return (
+    <span ref={ref} className={className}>
+      {value}
+    </span>
   );
 }
 
