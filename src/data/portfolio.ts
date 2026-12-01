@@ -12,7 +12,7 @@ export const PROFILE = {
   intro:
     "I build responsive, accessible and high-performance web applications with React.js, Next.js and TypeScript.",
   about:
-    "Software Developer (Frontend) with 3+ years of experience building scalable web applications using React.js, Next.js, TypeScript, Redux and REST APIs. Skilled in API integration, state management, performance optimization, Agile development and modern frontend architecture.",
+    "Software Developer (Frontend) with 4 years of experience building scalable web applications using React.js, Next.js, TypeScript, Redux and REST APIs. Skilled in API integration, state management, performance optimization, Agile development and modern frontend architecture.",
 };
 
 // TODO: replace "#" with your real profile links

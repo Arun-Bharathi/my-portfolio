@@ -1,6 +1,6 @@
 import Image from "next/image";
 import heroImage from "@/assets/hero-workspace.png";
-import { PROFILE, SOCIALS } from "@/data/portfolio";
+import { PROFILE } from "@/data/portfolio";
 import Icon from "./Icon";
 import RotatingTitle from "./RotatingTitle";
 
@@ -41,30 +41,14 @@ export default function Hero() {
               <Icon name="arrowRight" className="h-4 w-4" />
             </a>
             <a
-              href="/resume.pdf"
-              download
+              href="/resume/ArunKumar.S.pdf"
+              download="ArunKumar.S.pdf"
               className="inline-flex items-center gap-2 rounded-lg border-2 border-blue-600 bg-white/60 px-6 py-3 font-semibold text-slate-900 transition hover:-translate-y-0.5 hover:bg-blue-50 dark:bg-transparent dark:text-white dark:hover:bg-slate-800"
             >
               Download Resume
               <Icon name="download" className="h-5 w-5 text-blue-600 dark:text-blue-400" />
             </a>
           </div>
-
-          <ul className="mt-8 flex items-center gap-4">
-            {SOCIALS.map((s) => (
-              <li key={s.label}>
-                <a
-                  href={s.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={s.label}
-                  className="flex h-11 w-11 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-900 shadow-sm transition hover:-translate-y-0.5 hover:text-blue-600 dark:hover:text-blue-400 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-                >
-                  <Icon name={s.icon} className="h-5 w-5" />
-                </a>
-              </li>
-            ))}
-          </ul>
         </div>
 
         {/* Right: image */}

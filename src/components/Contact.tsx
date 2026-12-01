@@ -24,8 +24,7 @@ export default function Contact() {
         <div className="md:border-r md:border-slate-200 md:pr-8 dark:md:border-slate-700">
           <SectionHeading icon="mail" title="Get In Touch" />
           <p className="mt-6 leading-relaxed text-slate-700 sm:pl-14 dark:text-slate-300">
-            Have a project in mind or just want to say hi? Feel free to reach out. I&apos;ll get back
-            to you soon.
+            Have a project in mind, an exciting opportunity, or simply want to connect? I&apos;d love to hear from you! Feel free to reach out, and I&apos;ll get back to you as soon as possible.
           </p>
         </div>
 

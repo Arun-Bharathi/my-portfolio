@@ -1,3 +1,5 @@
+import Image from "next/image";
+import achievementsImage from "@/assets/achievements.png";
 import { ACHIEVEMENTS } from "@/data/portfolio";
 import Icon from "./Icon";
 import Section from "./Section";
@@ -26,12 +28,13 @@ export default function Achievements() {
         </div>
 
         {/* Decorative trophy on a podium */}
-        <div aria-hidden="true" className="relative mx-auto flex h-36 w-60 items-end justify-center sm:mx-0 sm:mr-12">
-          <div className="absolute bottom-0 h-6 w-56 rounded-md bg-linear-to-t from-blue-200 to-blue-100 dark:from-blue-900 dark:to-blue-800" />
-          <div className="absolute bottom-6 h-8 w-24 rounded-t-md bg-linear-to-t from-blue-200 to-blue-50 dark:from-blue-900 dark:to-blue-800" />
-          <Icon
-            name="trophy"
-            className="relative bottom-14 h-20 w-20 text-blue-400 drop-shadow-[0_8px_16px_rgba(37,99,235,0.35)] dark:text-blue-500"
+        <div className="mx-auto w-64 shrink-0 overflow-hidden rounded-2xl shadow-lg shadow-blue-900/20 sm:mx-0 sm:mr-12 sm:w-72">
+          <Image
+            src={achievementsImage}
+            alt=""
+            aria-hidden="true"
+            sizes="(min-width: 640px) 288px, 256px"
+            className="h-auto w-full"
           />
         </div>
       </div>
