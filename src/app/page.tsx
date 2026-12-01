@@ -7,12 +7,13 @@ import Footer from "@/components/Footer";
 import HashlessScroll from "@/components/HashlessScroll";
 import Header from "@/components/Header";
 import Hero from "@/components/Hero";
+import { MotionProvider } from "@/components/Motion";
 import Projects from "@/components/Projects";
 import Skills from "@/components/Skills";
 
 export default function Home() {
   return (
-    <>
+    <MotionProvider>
       <Header />
       <main className="flex-1">
         <Hero />
@@ -28,6 +29,6 @@ export default function Home() {
       </main>
       <Footer />
       <HashlessScroll />
-    </>
+    </MotionProvider>
   );
 }

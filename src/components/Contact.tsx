@@ -3,6 +3,7 @@
 import type { FormEvent } from "react";
 import { PROFILE } from "@/data/portfolio";
 import Icon from "./Icon";
+import { Stagger, StaggerItem } from "./Motion";
 import Section, { SectionHeading } from "./Section";
 
 const inputClass =
@@ -20,14 +21,15 @@ export default function Contact() {
 
   return (
     <Section id="contact">
-      <div className="grid gap-8 md:grid-cols-[1fr_1.6fr]">
-        <div className="md:border-r md:border-slate-200 md:pr-8 dark:md:border-slate-700">
+      <Stagger stagger={0.15} className="grid gap-8 md:grid-cols-[1fr_1.6fr]">
+        <StaggerItem className="md:border-r md:border-slate-200 md:pr-8 dark:md:border-slate-700">
           <SectionHeading icon="mail" title="Get In Touch" />
           <p className="mt-6 leading-relaxed text-slate-700 sm:pl-14 dark:text-slate-300">
             Have a project in mind, an exciting opportunity, or simply want to connect? I&apos;d love to hear from you! Feel free to reach out, and I&apos;ll get back to you as soon as possible.
           </p>
-        </div>
+        </StaggerItem>
 
+        <StaggerItem>
         <form onSubmit={onSubmit} className="grid gap-4 sm:grid-cols-2">
           <label className="sr-only" htmlFor="name">Your Name</label>
           <input id="name" name="name" required placeholder="Your Name" className={inputClass} />
@@ -50,7 +52,8 @@ export default function Contact() {
             Send Message
           </button>
         </form>
-      </div>
+        </StaggerItem>
+      </Stagger>
     </Section>
   );
 }

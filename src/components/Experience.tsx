@@ -1,13 +1,15 @@
 import { EXPERIENCE } from "@/data/portfolio";
 import Icon from "./Icon";
+import { Stagger, StaggerItem } from "./Motion";
 import Section from "./Section";
 
 export default function Experience() {
   return (
     <Section id="experience" icon="briefcase" title="Work Experience">
-      <ol className="relative ml-4 border-l-2 border-blue-600/80 sm:ml-14">
+      <Stagger as="ol" stagger={0.15} className="relative ml-4 border-l-2 border-blue-600/80 sm:ml-14">
         {EXPERIENCE.map((job, i) => (
-          <li
+          <StaggerItem
+            as="li"
             key={job.company}
             className={`relative grid gap-4 pl-8 md:grid-cols-[16rem_1fr] md:gap-8 ${
               i > 0 ? "mt-5 border-t border-slate-200 pt-5 dark:border-slate-700" : ""
@@ -48,9 +50,9 @@ export default function Experience() {
                 </details>
               ))}
             </div>
-          </li>
+          </StaggerItem>
         ))}
-      </ol>
+      </Stagger>
     </Section>
   );
 }

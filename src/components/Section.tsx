@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Icon, { type IconName } from "./Icon";
+import { Reveal } from "./Motion";
 
 export function SectionHeading({ icon, title }: { icon: IconName; title: string }) {
   return (
@@ -23,7 +24,7 @@ type Props = {
 export default function Section({ id, icon, title, action, children }: Props) {
   return (
     <section id={id} className="scroll-mt-20">
-      <div className="rounded-2xl border border-slate-200/70 bg-white/75 p-6 shadow-[0_10px_30px_-12px_rgba(37,99,235,0.18)] backdrop-blur sm:p-8 dark:border-slate-800 dark:bg-slate-900/60">
+      <Reveal className="rounded-2xl border border-slate-200/70 bg-white/75 p-6 shadow-[0_10px_30px_-12px_rgba(37,99,235,0.18)] backdrop-blur sm:p-8 dark:border-slate-800 dark:bg-slate-900/60">
         {icon && title && (
           <div className="mb-6 flex items-center justify-between gap-4">
             <SectionHeading icon={icon} title={title} />
@@ -31,7 +32,7 @@ export default function Section({ id, icon, title, action, children }: Props) {
           </div>
         )}
         {children}
-      </div>
+      </Reveal>
     </section>
   );
 }

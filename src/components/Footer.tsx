@@ -1,5 +1,6 @@
 import { NAV_LINKS, PROFILE } from "@/data/portfolio";
 import Icon from "./Icon";
+import { Reveal } from "./Motion";
 
 async function CurrentYear() {
   "use cache";
@@ -9,7 +10,7 @@ async function CurrentYear() {
 export default function Footer() {
   return (
     <footer className="mt-10 border-t border-slate-200 bg-white/70 backdrop-blur dark:border-slate-800 dark:bg-slate-950/70">
-      <div className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-6 sm:px-6 lg:flex-row lg:justify-between lg:px-8">
+      <Reveal className="mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-6 sm:px-6 lg:flex-row lg:justify-between lg:px-8">
         <a href="#home" className="flex items-center gap-2">
           <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600 text-sm font-bold text-white">
             {PROFILE.initials}
@@ -39,7 +40,7 @@ export default function Footer() {
             <Icon name="arrowUp" className="h-5 w-5" />
           </a>
         </div>
-      </div>
+      </Reveal>
     </footer>
   );
 }

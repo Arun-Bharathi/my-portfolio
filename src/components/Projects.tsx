@@ -1,5 +1,6 @@
 import { PROJECTS } from "@/data/portfolio";
 import Icon from "./Icon";
+import { Stagger, StaggerItem } from "./Motion";
 import Section from "./Section";
 
 export default function Projects() {
@@ -19,9 +20,11 @@ export default function Projects() {
         </a>
       }
     >
-      <ul className="grid gap-5 md:grid-cols-3">
+      <Stagger as="ul" stagger={0.1} className="grid gap-5 md:grid-cols-3">
         {PROJECTS.map((p) => (
-          <li
+          <StaggerItem
+            as="li"
+            effect="zoom"
             key={p.title}
             className="flex flex-col rounded-xl border border-slate-200/80 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-md dark:border-slate-700 dark:bg-slate-800/70"
           >
@@ -56,9 +59,9 @@ export default function Projects() {
                 </li>
               ))}
             </ul>
-          </li>
+          </StaggerItem>
         ))}
-      </ul>
+      </Stagger>
     </Section>
   );
 }

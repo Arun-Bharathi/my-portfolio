@@ -1,13 +1,15 @@
 import { EDUCATION } from "@/data/portfolio";
 import Icon from "./Icon";
+import { Stagger, StaggerItem } from "./Motion";
 import Section from "./Section";
 
 export default function Education() {
   return (
     <Section id="education" icon="cap" title="Education">
-      <ul className="space-y-4 sm:pl-14">
+      <Stagger as="ul" stagger={0.12} className="space-y-4 sm:pl-14">
         {EDUCATION.map((e) => (
-          <li
+          <StaggerItem
+            as="li"
             key={e.degree}
             className="flex flex-wrap items-center gap-4 border-t border-slate-200 pt-4 dark:border-slate-700"
           >
@@ -28,9 +30,9 @@ export default function Education() {
                 </span>
               ))}
             </div>
-          </li>
+          </StaggerItem>
         ))}
-      </ul>
+      </Stagger>
     </Section>
   );
 }
