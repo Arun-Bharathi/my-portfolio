@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useActionState, useEffect, useState, type ReactNode } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import profilePhoto from "@/assets/profile.png";
@@ -8,6 +8,9 @@ import { PROFILE, SOCIALS } from "@/data/portfolio";
 import Icon, { type IconName } from "./Icon";
 import { Stagger, StaggerItem } from "./Motion";
 import Section from "./Section";
+import { sendContactMessage, type ContactField, type ContactState } from "@/app/actions/contact";
+
+const INITIAL_STATE: ContactState = { status: "idle" };
 
 const CONTACT_METHODS: {
   icon: IconName;
@@ -125,6 +128,7 @@ function Field({
   label,
   icon,
   hint,
+  error,
   className = "",
   children,
 }: {
@@ -132,6 +136,7 @@ function Field({
   label: string;
   icon: IconName;
   hint?: ReactNode;
+  error?: string;
   className?: string;
   children: ReactNode;
 }) {
@@ -153,6 +158,11 @@ function Field({
         />
         {children}
       </div>
+      {error && (
+        <p id={`${id}-error`} className="mt-1.5 text-xs font-medium text-red-600 dark:text-red-400">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
@@ -160,25 +170,28 @@ function Field({
 /* ---------- Section ---------- */
 
 export default function Contact() {
+  // Fields are controlled so they keep their values if the server reports an error
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
-  const [sent, setSent] = useState(false);
 
-  // No backend yet: open the visitor's mail app with the message pre-filled.
-  const onSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const finalSubject =
-      subject.trim() || `Portfolio enquiry from ${data.get("name")}`;
-    const body = `${message}\n\n— ${data.get("name")} (${data.get("email")})`;
-    window.location.href = `mailto:${PROFILE.email}?subject=${encodeURIComponent(finalSubject)}&body=${encodeURIComponent(body)}`;
-    setSent(true);
-  };
+  // Sends the form to the server action, which emails it via Resend
+  const [state, formAction, pending] = useActionState(sendContactMessage, INITIAL_STATE);
+  // "Write another message" hides this particular success result
+  const [dismissed, setDismissed] = useState<ContactState | null>(null);
+  const sent = state.status === "success" && state !== dismissed;
+  const errors: NonNullable<ContactState["fieldErrors"]> =
+    state.status === "error" ? (state.fieldErrors ?? {}) : {};
+  const errorProps = (field: ContactField) =>
+    errors[field] ? { "aria-invalid": true, "aria-describedby": `${field}-error` } : {};
 
   const reset = () => {
+    setName("");
+    setEmail("");
     setSubject("");
     setMessage("");
-    setSent(false);
+    setDismissed(state);
   };
 
   return (
@@ -288,7 +301,7 @@ export default function Contact() {
                 Send me a message
               </h3>
               <p className="text-sm text-slate-600 dark:text-slate-400">
-                Fill in the form and it opens in your email app, ready to send.
+                It lands straight in my inbox, and I&apos;ll reply by email.
               </p>
             </div>
           </div>
@@ -317,15 +330,15 @@ export default function Contact() {
                     <Icon name="circleCheck" className="h-9 w-9" />
                   </motion.span>
                   <h4 className="mt-5 text-xl font-bold text-slate-900 dark:text-white">
-                    Almost there!
+                    Message sent!
                   </h4>
                   <p className="mt-2 max-w-sm text-sm text-slate-600 dark:text-slate-300">
-                    Your message is ready in your email app. Just hit send there
-                    and it will reach me at{" "}
+                    Thanks for reaching out
+                    {name ? `, ${name.split(" ")[0]}` : ""}. I&apos;ll get back to you at{" "}
                     <span className="font-semibold text-slate-900 dark:text-white">
-                      {PROFILE.email}
-                    </span>
-                    .
+                      {email || "your email"}
+                    </span>{" "}
+                    as soon as possible.
                   </p>
                   <button
                     type="button"
@@ -370,28 +383,44 @@ export default function Contact() {
                   </div>
 
                   <form
-                    onSubmit={onSubmit}
+                    action={formAction}
+                    aria-busy={pending}
                     className="mt-6 grid gap-4 sm:grid-cols-2"
                   >
-                    <Field id="name" label="Your Name" icon="user">
+                    {/* Honeypot: hidden from people, bots fill it in and get silently ignored.
+                        The name is meaningless on purpose so browser autofill leaves it empty. */}
+                    <div aria-hidden="true" className="absolute left-[-9999px] h-px w-px overflow-hidden">
+                      <label htmlFor="hp_x7q2">Leave this field empty</label>
+                      <input id="hp_x7q2" name="hp_x7q2" type="text" tabIndex={-1} autoComplete="off" />
+                    </div>
+
+                    <Field id="name" label="Your Name" icon="user" error={errors.name}>
                       <input
                         id="name"
                         name="name"
                         required
                         minLength={2}
+                        maxLength={100}
                         autoComplete="name"
                         placeholder="John Doe"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        {...errorProps("name")}
                         className={inputClass}
                       />
                     </Field>
-                    <Field id="email" label="Your Email" icon="mail">
+                    <Field id="email" label="Your Email" icon="mail" error={errors.email}>
                       <input
                         id="email"
                         name="email"
                         type="email"
                         required
+                        maxLength={200}
                         autoComplete="email"
                         placeholder="john@example.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        {...errorProps("email")}
                         className={inputClass}
                       />
                     </Field>
@@ -399,11 +428,14 @@ export default function Contact() {
                       id="subject"
                       label="Subject"
                       icon="briefcase"
+                      error={errors.subject}
                       className="sm:col-span-2"
                     >
                       <input
                         id="subject"
                         name="subject"
+                        maxLength={150}
+                        {...errorProps("subject")}
                         value={subject}
                         onChange={(e) => setSubject(e.target.value)}
                         placeholder="Pick a topic above or type your own"
@@ -414,6 +446,7 @@ export default function Contact() {
                       id="message"
                       label="Your Message"
                       icon="send"
+                      error={errors.message}
                       className="sm:col-span-2"
                       hint={
                         <span
@@ -436,6 +469,7 @@ export default function Contact() {
                         rows={5}
                         value={message}
                         onChange={(e) => setMessage(e.target.value)}
+                        {...errorProps("message")}
                         onKeyDown={(e) => {
                           // Ctrl/Cmd + Enter sends the form
                           if (e.key === "Enter" && (e.ctrlKey || e.metaKey))
@@ -445,6 +479,28 @@ export default function Contact() {
                         className={`${inputClass} resize-none`}
                       />
                     </Field>
+
+                    {/* Server error (validation or sending) */}
+                    {state.status === "error" && !pending && (
+                      <div
+                        role="alert"
+                        className="flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 sm:col-span-2 dark:border-red-900 dark:bg-red-950/30 dark:text-red-200"
+                      >
+                        <Icon name="shield" className="mt-0.5 h-4 w-4 shrink-0" />
+                        <p>
+                          {state.message}{" "}
+                          {!state.fieldErrors && (
+                            <>
+                              You can also email me at{" "}
+                              <a href={`mailto:${PROFILE.email}`} className="font-semibold underline">
+                                {PROFILE.email}
+                              </a>
+                              .
+                            </>
+                          )}
+                        </p>
+                      </div>
+                    )}
 
                     {/* Submit row */}
                     <div className="flex flex-col-reverse gap-4 border-t border-slate-100 pt-5 sm:col-span-2 sm:flex-row sm:items-center sm:justify-between dark:border-slate-700">
@@ -458,13 +514,23 @@ export default function Contact() {
                       <div className="flex items-center gap-3">
                         <button
                           type="submit"
-                          className="group inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-blue-600 to-cyan-500 px-7 py-3 font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-600/30 sm:flex-none"
+                          disabled={pending}
+                          className="group inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-linear-to-r from-blue-600 to-cyan-500 px-7 py-3 font-semibold text-white shadow-lg shadow-blue-600/25 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-blue-600/30 disabled:cursor-wait disabled:opacity-75 disabled:hover:translate-y-0 sm:flex-none"
                         >
-                          Send Message
-                          <Icon
-                            name="send"
-                            className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                          />
+                          {pending ? (
+                            <>
+                              Sending…
+                              <Icon name="loader" className="h-4 w-4 animate-spin" />
+                            </>
+                          ) : (
+                            <>
+                              Send Message
+                              <Icon
+                                name="send"
+                                className="h-4 w-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                              />
+                            </>
+                          )}
                         </button>
                       </div>
                     </div>
