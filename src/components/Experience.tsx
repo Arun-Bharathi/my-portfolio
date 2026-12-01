@@ -6,20 +6,27 @@ import Section from "./Section";
 export default function Experience() {
   return (
     <Section id="experience" icon="briefcase" title="Work Experience">
-      <Stagger as="ol" stagger={0.15} className="relative ml-4 border-l-2 border-blue-600/80 sm:ml-14">
+      {/* Timeline: a fading gradient line (::before) with a glowing dot per job */}
+      <Stagger
+        as="ol"
+        stagger={0.15}
+        className="relative space-y-10 before:absolute before:top-3 before:bottom-0 before:left-2.75 before:w-0.5 before:rounded-full before:bg-linear-to-b before:from-blue-600 before:via-blue-500/50 before:to-transparent sm:ml-14 dark:before:from-blue-500 dark:before:via-blue-500/40"
+      >
         {EXPERIENCE.map((job, i) => (
           <StaggerItem
             as="li"
             key={job.company}
-            className={`relative grid gap-4 pl-8 md:grid-cols-[16rem_1fr] md:gap-8 ${
-              i > 0 ? "mt-5 border-t border-slate-200 pt-5 dark:border-slate-700" : ""
-            }`}
+            className="relative grid gap-4 pl-10 md:grid-cols-[16rem_1fr] md:gap-8"
           >
             <span
-              className={`absolute -left-2.25 h-4 w-4 rounded-full border-[3px] border-blue-600 bg-white dark:bg-slate-900 ${
-                i > 0 ? "top-6" : "top-1"
-              }`}
-            />
+              aria-hidden="true"
+              className="absolute top-0.5 left-0 flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 ring-4 ring-white dark:bg-blue-950 dark:ring-slate-900"
+            >
+              {i === 0 && (
+                <span className="absolute inset-0 animate-ping rounded-full bg-blue-500/30 motion-reduce:hidden" />
+              )}
+              <span className="relative h-2.5 w-2.5 rounded-full bg-blue-600 shadow-[0_0_10px_rgba(59,130,246,0.8)] dark:bg-blue-400" />
+            </span>
             <div>
               <h3 className="text-lg font-bold text-slate-900 dark:text-white">{job.role}</h3>
               <p className="font-semibold text-blue-600 dark:text-blue-400">{job.company}</p>

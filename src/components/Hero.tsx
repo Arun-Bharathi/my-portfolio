@@ -5,7 +5,7 @@ import Icon from "./Icon";
 import { Drift, FloatIn, Stagger, StaggerItem } from "./Motion";
 import RotatingTitle from "./RotatingTitle";
 
-const TITLES = ["MERN Stack Developer", "React Developer", "Frontend Developer"];
+const TITLES = ["MERN Stack Developer", "React Developer", "Frontend Developer", "Software Developer"];
 
 export default function Hero() {
   return (

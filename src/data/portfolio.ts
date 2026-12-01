@@ -9,44 +9,74 @@ export const PROFILE = {
   email: "arunselvaraj2298@gmail.com",
   phone: "+91 7200107338",
   languages: "English, Tamil",
+  experienceYears: "4+",
   intro:
     "I build responsive, accessible and high-performance web applications with React.js, Next.js and TypeScript.",
   about:
-    "Software Developer (Frontend) with 4 years of experience building scalable web applications using React.js, Next.js, TypeScript, Redux and REST APIs. Skilled in API integration, state management, performance optimization, Agile development and modern frontend architecture.",
+    "Software Developer with 4 years of experience building scalable web applications using React.js, Next.js, TypeScript, Redux and REST APIs. Skilled in API integration, state management, performance optimization, Agile development and modern frontend architecture.",
 };
 
-// TODO: replace "#" with your real profile links
 export const SOCIALS = [
-  { label: "GitHub", href: "#", icon: "github" },
-  { label: "LinkedIn", href: "#", icon: "linkedin" },
-  { label: "X", href: "#", icon: "x" },
-  { label: "YouTube", href: "#", icon: "youtube" },
+  { label: "GitHub", href: "https://github.com/Arun-Bharathi", icon: "github" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/arun-kumar-s-3a17b6248", icon: "linkedin" },
 ] as const;
 
 const DEVICON = "https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons";
 
-export const SKILLS = [
-  { name: "JavaScript", icon: `${DEVICON}/javascript/javascript-original.svg` },
-  { name: "TypeScript", icon: `${DEVICON}/typescript/typescript-original.svg` },
-  { name: "HTML5", icon: `${DEVICON}/html5/html5-original.svg` },
-  { name: "CSS3", icon: `${DEVICON}/css3/css3-original.svg` },
-  { name: "React.js", icon: `${DEVICON}/react/react-original.svg` },
-  { name: "Next.js", icon: `${DEVICON}/nextjs/nextjs-original.svg`, invertInDark: true },
-  { name: "Node.js", icon: `${DEVICON}/nodejs/nodejs-original.svg` },
-  { name: "Redux", icon: `${DEVICON}/redux/redux-original.svg` },
-  { name: "Material UI", icon: `${DEVICON}/materialui/materialui-original.svg` },
+// Skills are shown grouped by these categories, in this order
+export const SKILL_CATEGORIES = [
+  "Languages",
+  "Frameworks & Libraries",
+  "UI & Styling",
+  "Tools & Version Control",
+] as const;
+
+export const SKILLS: {
+  name: string;
+  icon: string;
+  category: (typeof SKILL_CATEGORIES)[number];
+  invertInDark?: boolean;
+}[] = [
+  { name: "JavaScript", icon: `${DEVICON}/javascript/javascript-original.svg`, category: "Languages" },
+  { name: "TypeScript", icon: `${DEVICON}/typescript/typescript-original.svg`, category: "Languages" },
+  { name: "HTML5", icon: `${DEVICON}/html5/html5-original.svg`, category: "Languages" },
+  { name: "CSS3", icon: `${DEVICON}/css3/css3-original.svg`, category: "Languages" },
+  { name: "React.js", icon: `${DEVICON}/react/react-original.svg`, category: "Frameworks & Libraries" },
+  {
+    name: "Next.js",
+    icon: `${DEVICON}/nextjs/nextjs-original.svg`,
+    category: "Frameworks & Libraries",
+    invertInDark: true,
+  },
+  { name: "Node.js", icon: `${DEVICON}/nodejs/nodejs-original.svg`, category: "Frameworks & Libraries" },
+  { name: "Redux", icon: `${DEVICON}/redux/redux-original.svg`, category: "Frameworks & Libraries" },
+  {
+    name: "Material UI",
+    icon: `${DEVICON}/materialui/materialui-original.svg`,
+    category: "UI & Styling",
+  },
   {
     name: "ShadCN UI",
     icon: "https://cdn.jsdelivr.net/npm/simple-icons@15.0.0/icons/shadcnui.svg",
+    category: "UI & Styling",
     invertInDark: true,
   },
   // Untitled UI has no public CDN logo — simple local version, swap in the official SVG if you have it
-  { name: "Untitled UI", icon: "/logos/untitledui.svg" },
-  { name: "Tailwind CSS", icon: `${DEVICON}/tailwindcss/tailwindcss-original.svg` },
-  { name: "Bootstrap", icon: `${DEVICON}/bootstrap/bootstrap-original.svg` },
-  { name: "Git", icon: `${DEVICON}/git/git-original.svg` },
-  { name: "GitHub", icon: `${DEVICON}/github/github-original.svg`, invertInDark: true },
-  { name: "Bitbucket", icon: `${DEVICON}/bitbucket/bitbucket-original.svg` },
+  { name: "Untitled UI", icon: "/logos/untitledui.svg", category: "UI & Styling" },
+  {
+    name: "Tailwind CSS",
+    icon: `${DEVICON}/tailwindcss/tailwindcss-original.svg`,
+    category: "UI & Styling",
+  },
+  { name: "Bootstrap", icon: `${DEVICON}/bootstrap/bootstrap-original.svg`, category: "UI & Styling" },
+  { name: "Git", icon: `${DEVICON}/git/git-original.svg`, category: "Tools & Version Control" },
+  {
+    name: "GitHub",
+    icon: `${DEVICON}/github/github-original.svg`,
+    category: "Tools & Version Control",
+    invertInDark: true,
+  },
+  { name: "Bitbucket", icon: `${DEVICON}/bitbucket/bitbucket-original.svg`, category: "Tools & Version Control" },
 ];
 
 export const EXPERIENCE = [
@@ -97,15 +127,27 @@ export const EXPERIENCE = [
 export const EDUCATION = [
   {
     degree: "Master of Computer Applications (MCA)",
-    school: "Sri Muthukumaran Institute Of Technology, Chennai",
+    school: "Sri Muthukumaran Institute Of Technology, Chennai.",
     period: "2018 – 2020",
     score: "CGPA: 7.4",
   },
   {
     degree: "Bachelor of Computer Applications (BCA)",
-    school: "Sri Muthukumaran Arts & Science College, Chennai",
+    school: "Sri Muthukumaran Arts & Science College, Chennai.",
     period: "2015 – 2018",
     score: "CGPA: 7.2",
+  },
+  {
+    degree: "Higher Secondary Education (HSC)",
+    school: "Sundaram Government Higher Secondary School, Chennai.",
+    period: "2014 – 2015",
+    score: "Percentage: 74%",
+  },
+   {
+    degree: "Secondary Education (SSLC)",
+    school: "Government High School, Chennai.",
+    period: "2012 – 2013",
+    score: "Percentage: 86%",
   },
 ];
 
@@ -137,7 +179,8 @@ export const PROJECTS: {
   {
     title: "Green Avatar",
     subtitle: "Community Web Application",
-    description: "Posts, blogs, user groups, profiles and events for an engaged community.",
+    description:
+      "Posts, blogs, user groups, profiles and events for an engaged community.",
     tags: ["React.js", "MUI", "REST APIs"],
     icon: "users",
   },
